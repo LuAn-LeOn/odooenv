@@ -1,0 +1,52 @@
+name: ${COMPOSE_PROJECT_NAME}
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE}
+    container_name: ${COMPOSE_PROJECT_NAME}-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+{% if postgres_exposed %}
+    ports:
+      - "${POSTGRES_HOST_PORT}:5432"
+{% endif %}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - odooenv
+
+  odoo:
+    image: ${ODOO_IMAGE}
+    container_name: ${COMPOSE_PROJECT_NAME}-odoo
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ODOO_HTTP_PORT}:8069"
+      - "${ODOO_LONGPOLLING_PORT}:8071"
+      - "${ODOO_GEVENT_PORT}:8072"
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - ./config:/etc/odoo
+      - odoo-data:/var/lib/odoo
+    networks:
+      - odooenv
+
+volumes:
+  db-data:
+    name: ${COMPOSE_PROJECT_NAME}-db-data
+  odoo-data:
+    name: ${COMPOSE_PROJECT_NAME}-odoo-data
+
+networks:
+  odooenv:
+    name: ${COMPOSE_PROJECT_NAME}-network

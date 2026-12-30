@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "odooenv"
+version = "0.3.2"
+description = "CLI to create and manage local Odoo Community development environments with Docker."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Luis Angel De Los Santos León" }
+]
+dependencies = [
+  "typer>=0.12,<1.0",
+  "rich>=13.7,<15.0",
+  "jinja2>=3.1,<4.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0,<9.0",
+  "ruff>=0.6,<1.0"
+]
+
+[project.scripts]
+odooenv = "odooenv.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/odooenv"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
